@@ -1,0 +1,338 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=450pt,textheight=695pt,top=68pt,headheight=15pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{amsmath,booktabs,xcolor,lmodern}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{192C3A}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{rust}{HTML}{AC462A}
+\definecolor{grid}{HTML}{B4C7CD}
+\definecolor{mist}{HTML}{D9F0EB}
+\definecolor{pale}{HTML}{EDF3F5}
+\definecolor{peach}{HTML}{FAE8DA}
+\definecolor{dim}{HTML}{465F6B}
+\hypersetup{pdftitle={Charge certificates for transistor timing and repeated SRAM reads},pdfauthor={},pdfsubject={AI-produced research without human review},pdfcreator={LaTeX},urlcolor=sea,linkcolor=sea}
+\setlength\parindent{0pt}
+\setlength\parskip{5.5pt plus .5pt minus .7pt}
+\setlength\emergencystretch{1.6em}
+\renewcommand{\arraystretch}{1.16}
+\raggedbottom
+\makeatletter
+\def\ps@note{\def\@oddhead{\sffamily\footnotesize\color{dim}CHARGE CERTIFICATES\hfil\leftmark}
+\def\@oddfoot{\sffamily\footnotesize\color{dim}AI-produced \enspace/\enspace No human review\hfil\textbf{\thepage}}
+\let\@evenfoot\@oddfoot\let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{note}
+\newcommand{\page}[3]{\newpage\markboth{#2}{}\pdfbookmark[1]{#3}{#1}\vspace*{-7pt}
+{\color{sea}\rule{30pt}{2.1pt}}\par\vspace{-3pt}
+{\sffamily\bfseries\fontsize{19}{22}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\addvspace{6pt}{\sffamily\bfseries\large\color{sea}#1}\par\nobreak\vspace{-2pt}}
+\newcommand{\tagg}[1]{\nobreak\,{\sffamily\bfseries\footnotesize\color{sea}[#1]}}
+\newcommand{\fig}[3]{\par\addvspace{5pt}\begingroup\centering\input{#1.tex}\par\endgroup\nobreak
+{\small\color{dim}\textbf{\sffamily Figure #2}\enspace #3\par}}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\begingroup\setlength\fboxsep{9pt}
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\newcommand{\ab}[1]{\left|#1\right|}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\degc}{\,^{\circ}\mathrm C}
+\newcommand{\liter}[1]{\nobreak\,{\small\color{sea}\hyperlink{ref#1}{[#1]}}}
+\newcommand{\prior}[2]{\href{https://github.com/dIHlHIb/#1}{#2}}
+\newcommand{\paperref}[4]{\par\noindent\hangindent=22pt\hypertarget{ref#1}{}\makebox[22pt][l]{[#1]}\href{#2}{#3}. #4.\par}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\markboth{CIRCUIT VERIFICATION}{}
+\pdfbookmark[1]{Charge certificates for transistor timing and repeated SRAM reads}{start}
+{\sffamily\bfseries\color{sea}RESEARCH ARTICLE\hfill CONTINUOUS TIME}\par
+\vspace{4pt}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont Charge certificates for transistor timing\\and repeated SRAM reads\par}
+{\sffamily\color{rust}This paper was produced by AI and has not been reviewed by humans.\par}
+\sub{Abstract}
+A read can produce the right bit and still leave a column unable to read the next one. We test charge inequalities up to a common first contact with a forbidden boundary. The model uses a modified device law with a public predictive PTM card, lumped capacitances, ideal drives and no wire resistance. The results give no guarantee for silicon.
+
+The \prior{sram-read-restore-cycle}{earlier floating-output proof} for a 64-row column with moving supply already gives complementary logic throughout 425--530 ps, preserves every bit and permits a fresh row choice every 1000 ps. We extend its independent fixed shunts from 3.15--3.20 to 3.10--3.30 fF per side, including receiver and wiring capacitance. Every continuing solution is covered under the prescribed clock and zero injected output current. Existence is assumed.\tagg{R,X}
+
+\fig{column}{1}{One side of the loaded read. A falling line turns on the sensing pMOS. Its gate charge couples output motion back into the line. The opposite side has its own devices. The word and reset drivers are external.\tagg{R}}
+
+\sub{What has to be proved}
+For each admissible choice of device offsets and loads, the claim ranges over every allowed drive, disturbance and trajectory. Successful transients cannot establish it. Even two common endpoints can miss a slower setting, as previously certified on 29 of 30 \prior{path-delay-prover}{synthetic paths}.\tagg{P}
+
+\lead{Proof boundary.} Lean checks the comparison argument and the new load transfer under scalar hypotheses. For the column, trusted interval code and circuit reasoning supply those hypotheses. A simpler square-law timing model has stronger formal coverage, including existence. These are distinct model results. None establishes manufacturing yield.
+
+\sub{Where the improvement comes from}
+The charge needed to raise an output grows with its shunt. Translating every step of the charge bound by the same amount accounts for this change once, however long the sequence of steps. The harder limit then comes from the opposite output, whose weak leakage accumulates while it floats. The low side retains 0.0052 fC against 0.0289 fC on the high side.\tagg{X}
+
+\vfill
+{\small\color{dim}\textbf{Reproduction.} Letter keys give the last argument of \texttt{python3 -B derive.py} in the companion material. The index \texttt{NUMBERS.tsv} gives the command, package and source for each value. Numbered references link to the literature.\par}
+
+\page{method}{METHOD}{A comparison theorem for an entire run}
+Let $\theta$ denote fixed parameters and $a(t)$ the controls. Use total physical charge and inward current. For node $j$ write
+\[
+ Q_j=C_jv_j+\sum_k C_{jk}(v_j-v_k)+\sum_{e\text{ at }j}q_e(v,a,\theta),
+ \qquad \dot Q_j=F_j(v,a,\theta)+u_j .
+\]
+Here $F$ includes terminal conduction, including gate leakage, and $u$ is applied disturbance. Include every attached terminal. This convention puts gate feedthrough in $Q$. With V, fF, ps and mA both sides integrate to fC. At a branch tie the terminal currents may take values in an allowed joint set.
+
+Assume a continuing trajectory with locally absolutely continuous charges between switches and balance almost everywhere. Partition it into locally finite phases. Work in local time $[0,T]$ or an increasing absolutely continuous coordinate with speed bounded above and away from zero. Divide rates by the actual speed before taking bounds in the new coordinate. Prove a separate speed bound to turn progress into a deadline.
+
+The \prior{switched-circuit-charge-comparison}{switched-gate comparison} already handles moving levels, collars, jumps and induction.\tagg{N} Here we separate constraints that may start at equality from strict chart walls. Each kind can depend on the other.
+
+\sub{Theorem 1 \enspace Closed-prefix comparison}
+On each phase let $g$ be the largest signed excess over a domain boundary, with negative values inside. Let $f$ be the maximum of finitely many inner gaps, typically
+\[
+ w_i=p_i^\top(Q-Q_i^\star)-K_i-A_i.
+\]
+Here $Q_i^\star$ is a reference charge vector, $K_i$ a moving level and $A_i\ge0$ a charge allowance. More general continuous observables with a verified balance are allowed. Both maxima must be continuous within the closed phase. An unused maximum can be set to $-1$. Rescale gaps to common units before taking a maximum.
+
+\lead{Entry.} Start with $g(0)<0$ and $f(0)\le0$. Require both tests below for every prefix $[0,b]$ of each phase reached from an allowed entry.
+
+\lead{Excursion test.} Fix $\epsilon>0$. If $g\le0$ and $f\le\epsilon$ on the prefix, then on any suffix $[a,b]$ where $f\ge0$, prove $f(b)\le f(a)$.
+
+\lead{Wall test.} If $g\le0$ and $f\le0$ on the prefix, exclude $g(b)=0$. The tests may use the entire prefix, including earlier deadlines proved on that prefix.
+
+\lead{Readout and transfer.} From these bounds on a phase, prove the required observations at every requested time and map the end state, including history, to the next entry for every enabled switch. Then $g<0$ and $f\le0$ everywhere, and every readout holds.
+
+\sub{Proof}
+Suppose a violation occurs at $t$. Choose $d=\min(\epsilon,f(t))$ if $f(t)>0$, otherwise $d=\epsilon$. The continuous function $\max(g,f-d)$ starts negative and ends nonnegative. At its first zero $b$, the prefix has $g\le0$ and $f\le d$. If $f(v)>0$ anywhere on this prefix, go back from $v$ to its last zero. The excursion test on the prefix ending at $v$ gives $f(v)\le0$. Thus $f\le0$ and the wall test forces $g(b)<0$, contradicting first contact. Transfer now gives induction over any finite number of phases. This covers infinite runs by finite prefixes. \hfill\rule{5pt}{5pt}
+
+\page{local}{METHOD}{How a local inequality covers a waveform}
+\sub{Spend charge once}
+For each noise port let $U(t)=\int_0^t |u(s)|\,ds$. Require at most $J$ in every sliding interval of length $W$, with zero extension to the past. Set $\rho=J/W$ and
+\[
+ A(t)=\max_{0\le s\le t}\{U(t)-U(s)-\rho(t-s)\}.
+\]
+Taking $s=t$ gives the lower bound zero. Splitting a suffix into whole windows and one remainder gives $A\le J$. Keeping the old maximizer gives $\Delta A\ge\Delta U-\rho\Delta t$. Splitting at the earlier endpoint also gives $\Delta A\le\Delta U$. Thus $A$ is locally absolutely continuous. With port accounts $B_j$ and $A_i=\sum_j|p_{ij}|B_j$, arbitrary peaks cost only $\sum_j |p_{ij}|\rho_j$ in the upper drift of $w_i$. Different ports can be correlated. Preserve the accounts through transfers. This is the backlog construction of network calculus.\liter{1}
+
+\sub{Turn a box into a proof obligation}
+Cover the closed chart and parameter set by boxes. Split branches and include all limiting cases. A finite maximum of absolutely continuous gaps is absolutely continuous. Its derivative equals that of an active gap almost everywhere. This follows by differentiating the differences at their zeros, where the derivatives vanish almost everywhere. To prove the excursion test it suffices to bound each possible active derivative from above by zero whenever $0\le f\le\epsilon$.
+
+For a possible active $i$, enclose $w_i+A_i\le H$, $\dot w_i\le D+\lambda A_i$ on $w_i\ge0$, and optionally $w_j-cw_i\ge L$. One of the following tests suffices on each box.
+\[
+ H<0\qquad\text{or}\qquad
+ \lambda\ge0,\ D+\lambda H\le0\qquad\text{or}\qquad c\ge0,\ L>\epsilon .
+\]
+The first and third exclude the contact. The middle uses $0\le A_i\le H$. Include motion of $Q_i^\star$ and $K_i$ in $D$. For zero-initialized memory $\dot A=|u|-\lambda A$ with $\lambda>0$, the backward window sum gives $A\le J/(1-e^{-\lambda W})$. Tests linking two gaps can use their common noise history. Treating their worst values as independent can waste margin.
+
+\lead{Why use a positive collar?} The condition $\dot w\le0$ only at $w=0$ admits escape. For $\dot w=\sqrt{\max(w,0)}$, $w(t)=(t/2)^2$ leaves zero. Alternatively a strict inward bound on a left neighborhood of first contact proves the wall test directly. With finite closed tiles, only tiles incident to that contact can occur arbitrarily close to it.
+
+\sub{A deadline from the last crossing}
+For absolutely continuous $S$, if $S(a)\le k$ and $\dot S\le-r$ whenever $S\ge b$, with $r\ge0$, then
+\[
+ S(t)\le\max\{b,k-r(t-a)\}.
+\]
+A value above $b$ has either spent the whole interval above it or crossed $b$ for the last time and then could not increase. For a voltage wall one can instead bound the charge spent since a trigger crossing and prove that reaching the wall would cost more. This argument makes no assumption about the sign of voltage velocity at other times.
+
+\lead{A \prior{sram-hold-charge-certificate}{hold test}.} At 0.56 V and $27\degc$ a cell with six $1\,\mu$m by 45 nm devices, 0.2 fF shunts, fixed $\pm30$ mV offsets and a 0.25 mV start tolerates 0.122875 fC per node per sliding 10 ps with its word off. Bit lines may move between rails. Neither storage node reaches half supply. At locally finite jumps use continuous charge and a valid landing branch. The contact voltage need not belong to the preceding tile. An integer replay uses 144 faces and 56,709 link exclusions.\tagg{H}
+
+\page{contract}{LOADED READ}{The circuit contract}
+\boxnote{\lead{Loaded read, conditional corollary.} Choose any initial data and exactly one row in each 1000 ps period. For all admissible continuing solutions the selected low line's output $X$ exceeds $0.8V$ and the other output $Y$ stays below $0.2V$ throughout 425--530 ps, for fixed independent output shunts of 3.10--3.30 fF. The complement line's output gives the true bit. All storage nodes stay on their intended sides of $V/2$. Every period ends in the entry set.\tagg{R,X}}
+
+\sub{State and uncertainty}
+There are 64 cross-coupled cells. Per side use two parallel n pull-down fingers, one p pull-up and one n access finger. Each line carries one pilot and nine main p precharge devices, plus the gate of a sensing pMOS driving an output reset by an nMOS. All 536 fingers have drawn width $1\,\mu$m and length 45 nm. A series offset on each gate is fixed independently in $\pm30$ mV in both current and charge. Temperature is arbitrary but fixed in $[0,85]\degc$.\tagg{R}
+
+Add fixed ground shunts of 0.2 fF per storage node and 90--110 fF per line, plus the output shunts above. Device charges are additional. At cold start only, take storage within 0.25 mV of the intended rails, lines within 7 mV of supply and outputs at zero. Later entries use the return set. Per sliding 10 ps allow 0.05 fC absolute injection per storage node and 0.10 fC per line, across all edges. Outputs admit none. Voltages are continuous and total charges locally absolutely continuous.\tagg{R}
+
+The common supply $V$ is locally absolutely continuous in $[0.950,1.050]$ V, with slew magnitude at most 2 mV/ps. Its span on each $[0,530]$ ps is at most 25.5 mV. Write $m$ for its minimum there. The span restriction ends during restoration. Ground is fixed.\tagg{R}
+\fig{clock}{2}{Normalized gate commands. Ramps are linear in the fraction of $V$, or of $V-20$ mV for the selected word. All other words stay low. The narrow edges are finite. Times below are in ps from release.\tagg{R}}
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule & Word & Output reset & Pilot gate & Bank gate\\\midrule
+Rise & 0--24 & 530--534 & 0--4 & 0--4\\
+Fall & 554--654 & 340--344 & 530--534 & 734--738\\\bottomrule
+\end{tabular*}\par}
+
+\lead{Device convention.} Adopt the \prior{sram-read-restore-cycle/blob/main/PROOF.md}{loaded-column specification} and pinned law in R except for output shunts. It uses BSIM4 equations and PTM high-performance parameters, C--V charge option one, no gate or body resistance network and no oxide-ratio factor in p gate leakage. Keep physical junctions on exchange and use the joint convex hull of limiting currents at ties. Storage voltages for current alone may err by $10^{-12}$ V. Drivers have no jitter or skew.\tagg{R}
+
+\page{evaluate}{LOADED READ}{Getting a useful discharge bound}
+\sub{Keep the right correlation}
+For high and low storage voltages $H,L$, use planes on the pair of total charges. Each reference evaluates the same offset devices at a specified pair $(H-V,L)$, with the instantaneous rail and word and fixed dummy access drains. Integrate the projected charge gradient from that point along both axis orders and intersect the enclosures. Subtracting unrelated interval endpoints would pay twice for the uncertain charge origin.
+
+On one closed prefix keep every cell in its rectangle with all permanent planes nonpositive, both lines and outputs in their charts, and the active word guards in force. Include these as strict walls of Theorem 1. Only the 63 idle rows supply the inner gap. Its drift test uses permanent retention and the off word even during an excursion. Only after excluding excursions use the idle drain bounds. A tile with a lower projection above its allowance is impossible. At contact, projected current pays for reference motion and noise. Retained tiles give $H-V\ge-250$ mV and $L\le265$ mV. Use deadlines only when reached. See \prior{sram-read-restore-cycle/blob/main/PROOF.md}{R for the wall tests}.\tagg{R}
+
+\sub{A cell helps pay for its own read}
+Let $A$ be the line on the selected low side and $I$ the current leaving it into the access drain. Let $F_L=G-I_s$ be the low cell's inward current before noise, with outward access source current $I_s$. Bound the combination
+\[
+ I-0.32 F_L=0.68 I+0.32(I+I_s-G).
+\]
+The shared channel cancels inside the parentheses. A cell that momentarily takes less drain current may still help by discharging its own stored charge. Track
+\[
+ S=Q_A+0.32(Q_L-z_0)-A_A-0.32A_L ,
+\]
+where $z_0$ is a constant lower charge reference and the last terms are noise accounts. Over 4--530 ps use an increasing reference $T$ with $T(A)\le S\le T(A)+5.43$ fC and minimum slope 143 fF. Thus $S\ge T(m-h)$ forces $A>m-h-0.038$ V. Build $T$ from the shunt, idle drains at their guard midpoints and lower charge references for the selected drain and p devices. Include the sensing gate. Its cross excursion costs at most 1.05 fC between endpoints, regardless of intermediate reversals.\tagg{D,R}
+
+{\small\input{steps.tex}\par}
+{\small\color{dim}\textbf{\sffamily Table 1}\enspace Each target is $T(m-h)$. The floor on $A$ selects a current test while $S$ is above target. Spare charge equals duration times net rate minus cost.\tagg{D}\par}
+
+At 24 ps start at most 12.75 fC above $T(m+0.066)$. Charge each step its slope ceiling times the change in $h$, adding that excess only once. Net rates pay 0.014 mA for losses. Last crossing gives each deadline. In the last two steps the rate pays for linear progress in $h$ until the endpoint is reached. From 423 through 530 ps, $A\le m-0.662$ V.\tagg{D}
+
+\page{outputs}{LOADED READ}{A load change without a new trajectory}
+The opposite line $B$ discharges slowly. Stagewise leakage ceilings, including the noise rate, give $B>m-0.140-0.019-0.0331(125)/143$ V through 530 ps. Thus during the stated read window $A\le388$ mV, $B>760$ mV and $B-A>474$ mV. The last inequality uses the \emph{same} $m$ on both sides. Separate absolute voltage limits lose that correlation.\tagg{D}
+
+\sub{The rising output}
+Write $q=cX+u$ with terminal contribution $u$, and $z=q-cm$. At 344 ps, $z\ge-1.85-1.05c$. The original calculation uses $c\le3.20$. For each subsequent ps it tries drop thresholds $d$ in $[0,1.35]$ V. If $V-X\le d$, the terminal charge estimates give a floor $q_i$ for $z$. The floor is strict for $V-X<d$ since then $X-m>-d$ and $c>0$. Thus $z\le q_i$ forces $V-X\ge d$, with certified inward rate $r_i>0$ for a usable trial. Use $-3.20d$ plus a lower n drain charge at the smallest possible $X$, minus the normalized p drain upper charge at the trial drop and least allowed gate drive. Monotonicity of drain charge in its own drop and the opposite sign of its gate derivative justify the endpoints. On each step the effective p gate is at least $h-0.030$ V using the interpolated line drop at the left end, rounded down to the gate grid. Keep the trial with largest next bound. Its recorded level satisfies
+\[
+ \ell_i\le\ell_{i+1}\le\min\{q_i,\ell_i+r_i\Delta t\},\qquad \Delta t=1\ {\rm ps}.
+\]
+Apply the last-crossing test to $-z$. As $q_i\ge\ell_i$, even between knots $z\ge\ell_i$. No trajectory interpolation is involved.\tagg{X}
+
+\fig{levels}{3}{Reported lower levels at two instants, paired by temperature band. All exceed 0.810 fC at 420 ps and 0.980 fC at 425 ps. The extra guards were checked before printing. The original 3.15--3.20 fF interval therefore permits logic from 420 ps. The full line split uses the later discharge deadline.\tagg{X,D,R}}
+
+\sub{Transport the certificate}
+After confinement use $z$ on the actual trajectory. The old trial's floor becomes $q_i+(3.20-c)d_i$ with unchanged rate. For $c\le3.30$ the initial loss is at most $0.10(1.05)=0.105$ fC. Each floor loses at most $0.10(1.35)=0.135$ fC. Subtract 0.135 from \emph{every} $\ell_i$ and $q_i$ in the old recurrence. Both arguments of the minimum shift equally, so the loss is paid once over 186 steps. No proximity of trajectories is required.\tagg{X}
+
+Hence $z>0.845$ fC throughout 425--530 ps. If $X\le0.8V$, then $X\le0.840$ and $X-m\le0.8(0.0255)-0.2(0.95)<-0.169$. Monotone drain charge and the terminal test at 0.840 V imply $z\le1.340-0.169(3.10)=0.8161$ fC, a contradiction. The high-side comparison retains 0.0289 fC.\tagg{X}
+
+
+\page{restart}{LOADED READ}{The low output and the next read}
+\sub{The tighter output test}
+The weakly driven output $Y$ floats after reset. Use its own shunt $c$, independent of the one on $X$. Through 340 ps its charge is at most $-1.22$ fC. At $Y=0.010$ V the weak-input charge ceiling is $0.010c-0.750$. Start at 340 ps or at the last crossing of that voltage. Above it the high-line comparison gives successive leakage ceilings for the intervals ending at 405, 470 and 530 ps. Spending all three intervals gives, in fC,\tagg{X,R}
+\[
+ q_Y\le -0.717+65(0.00232)+65(0.00312)+60(0.00412)=-0.1162.
+\]
+With reset off, $Y\ge0.190$ V requires $q_Y\ge0.190(3.10)-0.700=-0.111$ fC. Using the largest shunt for the start and the smallest for the threshold leaves a conservative 0.0052 fC, down from 0.0157 fC. Thus $Y<0.2V$. This difference gives no allowance for injected current.\tagg{X}
+
+\sub{Returning to an invariant set}
+A return proof cannot assume a fresh pair of grounded outputs or a newly quiet cell. It must restore enough of the launch conditions for the next arbitrary choice of row.
+
+\lead{Near ground.} A last crossing of $-0.040$ V on $A$ can precede a capacitive undershoot. Before the pilot takes over, add a clipped storage potential to line charge. With $z_s$ the change of $Q_L+0.4Q_H$ relative to the inverter and shunt at the intended rails, use
+\[
+ \phi(z_s)=\min\{0.325(z_s+0.490),\,0.225(z_s+0.490)\}.
+\]
+On each branch the corresponding combination of access and storage currents covers adverse flow, reference motion and noise. Either slope works at the join. Endpoint charge costs exclude $-0.070$ V. The pilot then sustains the guard through word fall.\tagg{D}
+
+\lead{Storage.} At 654 ps the largest quiet-plane excess is below 19 in the chosen charge scaling. While the word is off it falls at least at rates 0.175, 0.075 and 0.040 above levels 5, 2 and 0. The respective deadlines are 734, 774 and 824 ps. This reinstates the idle-row hypothesis even for the row just read.\tagg{R}
+
+\lead{Lines.} With all rows quiet the bank returns each line $b$ to $V-0.050\le b\le\min(V+0.040,1.070)$ V. For example, on the high side after 881 ps the sink can remove $119(0.389)=46.291$ fC against a no-crossing cost of $201(0.21)+3.55=45.76$ fC. After a crossing the residual 1.25 fC cannot cover a further $137(0.01)=1.37$ fC. The lower side uses the source test. Both remain valid with the full supply span after observation.\tagg{D,R}
+
+\lead{Outputs.} From 881 ps both lines exceed 0.830 V, giving weak inputs. With reset high, charge above $-0.70$ fC forces voltage above 0.100 V. Removing at most 6.015 fC takes at most 27 ps since $27(0.225)=6.075$. Above $-1.22$ fC the voltage exceeds 0.010 V and $31(0.0174)>1.22-0.70$. The ceiling persists. For the exterior walls, outside $[-0.010,1.050]$ V the adverse rate is at most 0.000070 mA for at most 194 ps. For example $1.750+0.010(3.30)+194(0.000070)<1.85$. Both charges return to $[-1.85,-1.22]$ fC. The line proof pays for gate motion over the full output chart $[-0.300,1.350]$ V independently of either shunt. Histories continue.\tagg{X,R}
+
+All rows now meet the quiet constraints. Only the new active row may drop them. Permanent planes are unchanged. The line and reset sets are symmetric under exchange of sides. These are exactly the entry conditions needed for induction, even on a repeat of the same row.\tagg{R}
+
+\page{interchange}{INTERFACES}{When can a read drive a latch?}
+A fast small-swing read is tempting as a shortcut to the preceding result. The load changes precisely the balance used to prove that read. A legitimate connection needs both an electrical isolation contract and a launch contract for the latch.
+
+\sub{An unloaded voltage guarantee}
+The \prior{sram-voltage-temperature-read-window}{unloaded column} uses one pull-down finger per side and instantaneous feedback. Fix supply and temperature throughout the trace in the same ranges as before. Use 64 rows, fixed $\pm30$ mV offsets, 90--110 fF external lines and the same sliding storage and line budgets. Start within 0.25 mV on storage and 3 mV on lines. Select one to eight rows. For a line drop $d=V-b$ in volts the current in mA is\tagg{V}
+\[
+ \clip(6d,-0.060,0.060)+
+ \clip\big((M-0.060)(d-0.11)/0.04,0,M-0.060\big),\quad M=10.
+\]
+Here $\clip$ saturates at the last two arguments. Selected words enter the top 20 mV by 10 ps and stay through observation. From 150 ps an all-high line exceeds $V-0.030$ V. Any selected low pulls its line below $V-0.070$ V. Turn off within 4 ps after observation and apply at least 60 mS precharge for at least 50 ps. The comparison covers 170 closed supply--temperature rectangles. Observation draws no charge.\tagg{V}
+
+\sub{What an \prior{sram-read-to-logic-latch}{ideal interface} buys}
+For one selected row the two line voltages differ by more than 40 mV. An isolated, instantaneous sampler sets the two latch outputs about a tabulated supply- and temperature-dependent centre. The offset per arm is the signed difference clipped at $\pm0.25$ V, giving differential gain two. Two cross-coupled inverters have independent 9.5--10.5 fF shunts, independent fixed $\pm30$ mV offsets, ideal release and no subsequent disturbance. A gain of four serves a single line against a midpoint reference. Arbitrary mixed rows need separate reference decisions because both lines may discharge.\tagg{V}
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Arm error at most & Guaranteed start & Latch time & From release\\
+\midrule
+1 mV & 39 mV & 139.206 ps & 289.206 ps\\
+2.5 mV & 37.5 mV & 162.653 ps & 312.653 ps\\
+3 mV & 37 mV & 218.355 ps & 368.355 ps\\
+\bottomrule
+\end{tabular*}\par}
+{\small\color{dim}\textbf{\sffamily Table 2}\enspace By the stated time the latch holds its high above $0.8V$ and its low below $0.2V$. Sum stage times for separating charge thresholds using the least inward current across temperatures. The 150 ps strobe incurs no sampler delay.\tagg{V}\par}
+
+\lead{An adverse launch.} At 1.05 V and $85\degc$, set both loads to 10 fF. Put $+30$ mV offsets on both gates driving the initially higher output and $-30$ mV on both gates of the other inverter. Starting 36.25 mV per arm about the centre reaches the \emph{opposite} logic levels by 195.328 ps. This is a latch counterexample at a specified start. It does not show that an actual column ever produces that start. The sampler, reset and overlap remain open circuit obligations.\tagg{V}
+
+\lead{Changing the controller.} In an \prior{sram-write-cycle-device-margins}{earlier eight-row design} at 1 V and $27\degc$, widen only the assembled line-current intervals, keeping storage and charge fixed. With a 6.213 mA cap and 50/24 ps observe/precharge times the limiting fraction is about 0.012357\%. With 6.85 mA and 55/25 ps it rises to about 10.328085\%. These open limits describe the inequalities. They give no license to perturb each transistor by that fraction.\tagg{W}
+
+\page{boundaries}{INTERFACES}{Which launches can a circuit guarantee?}
+\sub{A self-restoring gate}
+At a switch, for unchanged $p$, reference and memory, transfer follows if $K^+\ge K^-+\sup p^\top\Delta Q$. Even $\Delta Q=0$ permits a voltage jump. Check that the new charge lands in the voltage chart. With a strictly increasing scalar charge map, opposite endpoint charges bracketing the target prove existence and uniqueness there.
+
+A dynamic NOR has one precharge pMOS and two parallel nMOS. At 1 V and $27\degc$ use 12--16 fF, fixed $\pm30$ mV offsets, initial output 960--1040 mV and drives of 0--10 or 990--1000 mV. Allow 0.05 fC per sliding 10 ps plus $\pm0.03$ fC per switch. Clock and data step together. Data are low in precharge. The charge set returns after 50 ps evaluation and 39 ps precharge. From 16 to 50 ps the output is at least 935 mV with both inputs low and at most 265 mV otherwise. The 89 ps cycle assumes instantaneous landing and zero skew.\tagg{N}
+
+\sub{When a longer write pulse cannot help}
+For the single-pull-down cell at 1 V and $27\degc$, start within 0.25 mV of the rails. Set the intended low and high lines to 0--100 and 950--1050 mV before opening and hold through closure. With 0.05 fC per storage node per sliding 10 ps, fixed $\pm30$ mV offsets and word at 0.98--1 V, a 30 ps plateau suffices. The written high reaches at least 680 mV and the low at most 180 mV. This excludes setup. At 320 mV low drive and zero noise, give both old-high inverter gates and both access gates $-30$ mV, the other gates $+30$ mV. From the old rails with the other line at 1 V and a 0.98 V plateau, a separate invariant keeps the old high at least 650 mV and low at most 270 mV for arbitrarily long pulses.\tagg{W}
+
+\sub{A \prior{voltage-time-comparator-certificate}{race} that needs an external launch}
+Couple two nMOS discharge branches with off p resets by 1 fF at 1 V and $27\degc$. Each grounded load is 9.5--10.5 fF. After launch assume independent 0.99--1.00 V starts, 0.48--0.52 V ideal falling thresholds and fixed $\pm30$ mV gate shifts. Hold both inputs, with mean 600--750 mV and difference 0--300 mV. No further disturbance acts.\tagg{C}
+
+Let $x,y$ be drain drops from supply, $x$ on the higher input branch. With diagonal capacitances $a,b$ including coupling and outward currents $u,v$,
+\[
+ a\dot x-\dot y=u,\quad b\dot y-\dot x=v,\qquad \frac{dy}{dx}=\frac{av+u}{bu+v}.
+\]
+Bounds $a,b>1$, $u,v>0$ make $x$ a clock. Compare $y$ against moving ceilings up to $x=0.52$, then switch to elapsed time for 2 ps. A strip ending at the rising ceiling has a positive collar on every shorter prefix. Pass to the endpoint by continuity.\tagg{C}
+
+Across 140 gate and load strips, for either polarity and every 227.9--300 mV difference, the higher branch trips by 13.930 ps and leads by more than 2 ps. At 227.83 mV and 750 mV mean, use 10.5 and 9.5 fF, starts of 1 and 0.99 V, thresholds of 0.48 and 0.52 V and shifts of $-30,+30$ mV on both pairs, higher input first. A lower comparison forces wrong order or a lead at most 1.99984 ps. This leaves 0.07 mV unresolved. Neither column guarantees this launch. Reversal would defeat the clock change. Receiver timing remains open.\tagg{C}
+
+\page{paths}{TIMING}{When two corners miss a slower path}
+In a separate 1 V square-law model, the input is a linear ramp into a chain of inverting stages. Each side input is fixed to sensitize its stage. Retain internal stack nodes and capacitive links to neighbors. Bound the voltage and the capacitor-row charge by piecewise quadratic bands. For a driving stack add a band for the row charge plus internal charge. Its derivative cancels the shared switch current, just as the weighted sum did in the column. The difference of the two bands also constrains the internal voltage.\tagg{P}
+
+The integer checker tests strict inward inequalities on moving faces. To bound a first touch it excludes the threshold throughout an early prefix and proves passage by a later tick. Continuity gives passage even if voltage retreats, and supplies local control at contact. Initial faces have inward margins. The formal development proves enclosure directly for the integral equation. It also proves existence, uniqueness through the checked slabs and first half-supply delay measured from the input midpoint. This proof is specific to the Lean checker and this square-law circuit.
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Decoded circuit & Full ramp (ps) & Slabs & First delay (ps)\\
+\midrule
+Inverter, uncertain & 29--30 & 241 & $[5.44840490625,7.5566925]$\\
+NAND then NOR, fixed & 10 & 413 & $[15.6150075,15.6178485]$\\
+\bottomrule
+\end{tabular*}\par}
+{\small\color{dim}\textbf{\sffamily Table 3}\enspace The inverter has 500--530 aF and shifts of $[-25,30]$ and $[-30,10]$ mV about threshold magnitude 350 mV. The fixed stacks have 1000 aF outputs and 250 aF internal shunts. Both decoded tables have kernel proofs. Text parsing and agreement with the C++ implementation are separate questions.\tagg{P}\par}
+
+\sub{Test an explicit shortcut}
+Take 30 synthetic eight-stage paths with fixed 0--90 aF links. Load and threshold radii are 35 aF and 30 mV. Tie all threshold magnitudes, loads and ramp duration to their high endpoints, then all to their low endpoints. Let $U_c$ be the larger certified upper delay. Search for a mixed setting, then certify its lower delay $L_s$. A positive $L_s-U_c$ refutes the shortcut independently of how the candidate was found.\tagg{P}
+\fig{corners}{4}{Signed margins in path order. On r29 changing only the opposing threshold at stage 5 gives $56.823985625-56.823781275=0.00020435$ ps. On r27 the candidate repeated the high corner. Its negative margin measures interval overlap. The C++ tables establish 29 strict misses, with the largest lower gap 0.0256306 ps. These are synthetic boxes, with no claim about foundry corner sets.\tagg{P}}
+
+An \prior{certified-path-delay}{earlier eight-inverter calculation} with 0.10 fF links refutes a \emph{different} rule. All thresholds high gives at least 47.71 ps, above the 47.575 ps upper bound at the opposed driver/competitor setting. A smooth EKV-based mixed path gives $[48.09,68.71]$ ps under a different charge law. Its Lean delay statement still assumes waveform enclosure.\tagg{Q}
+
+\page{cost}{EVIDENCE}{Cost, trust and the first limits to fail}
+\sub{What the calculation actually does}
+Grid the two storage voltages of one cell. Bound its access path jointly, retain the sense gate in the charge balance and sum 63 idle drain bounds. Reuse is sound even with unrelated offsets. Every idle cell satisfies the same inequality along its own trajectory.\tagg{R}
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrp{215pt}@{}}
+\toprule Interval calculation & Law calls & Main obligation\\
+\midrule
+Storage & 3,001,577 & Moving planes and selected flow\\
+Access & 4,915,384 & One-sided charge errors and slopes\\
+Line terminals & 2,138,155 & Precharge and idle drain bounds\\
+Sense and reset & 421,509 & Loading, leakage and charging steps\\
+\midrule
+Total & 10,476,625 & Original column calculation\\
+\bottomrule
+\end{tabular*}\par}
+{\small\color{dim}\textbf{\sffamily Table 4}\enspace Final counters for four programs across 17 closed bands of width $5\degc$. Calls count interval law evaluations including subdivision work. The extra direct rerun for larger loads repeats the output calculation. The scalar replay checks 95 rational comparisons. It also locates 80 source expressions, a consistency check with no semantic guarantee.\tagg{E}\par}
+
+The NOR replay visits 398,720 boxes and keeps 44,380. The race uses 1,520,149 positive-certificate rate increments. These counts measure different operations. They omit the effort to find the projection and design the controller.\tagg{N,C}
+
+\sub{What a reader must trust}
+\lead{Analytic step.} The phase theorem, the shifted lower recurrence and the two logic inequalities have Lean proofs under their stated hypotheses. The row witnesses, current directions, integration over allowed histories, completeness of device boxes and simultaneous mapping of the physical circuit to the scalar hypotheses are external. No single Lean theorem here turns a transistor netlist into the repeated-read result.
+
+\lead{Arithmetic step.} Real equations are bounded by outward-rounded binary64 programs with interval derivatives and explicit elementary-function allowances. This relies on the law transcription, parser, compiler, strict arithmetic and rounding implementation. Recomputing rational margins exactly cannot correct a wrong enclosure. Only the two decoded square-law cases on the preceding page carry the stronger circuit proof described there.
+
+\lead{Physical cost.} Wide pull-downs and nearly full line swing buy sensing margin. Five original-load simulations with grouped idle cells gave a latest sampled validity of 353.875 ps and 0.35--0.47 pJ per read, including ideal pin work but excluding drivers. Neither quantity is guaranteed.\tagg{E}
+
+\lead{Why exclude output noise?} Simulate identical bits at 1 V and $27\degc$ with zero offsets, 100 fF lines, 3.15 fF outputs and no other disturbance. Draw a steady $10\,\mu$A from $X$ and inject the same into $Y$. The sampled peak of $Y$ during observation moves from $-81$ to $296$ mV, above the 200 mV limit. Both 1 and 0.5 ps maximum steps agree to the nearest mV. This is numerical evidence outside the contract.\tagg{S}
+
+\lead{Inconclusive tests.} Requiring discharge by 421 ps, or loads of 3.0 or 3.5 fF, breaks a proof inequality. None of those tests establishes circuit failure.\tagg{D,X}
+
+
+\page{context}{DISCUSSION}{Related work and conclusions}
+\lead{Safety and charge.} The reflected disturbance is a constant-rate backlog bound.\liter{1} Hybrid barrier certificates already give separation by flow and transition inequalities.\liter{2} Summing capacitor currents to bound MOS waveforms goes back at least to the complex-gate analysis in \emph{Timing Models for MOS Circuits}.\liter{3} COHO encloses the evolution of faces of projected polygons, including estimates over a time step.\liter{4} Here the designer supplies useful combinations of terminal charge and verifies an excursion inequality. The resulting calculation may be small even for many idle rows, but it can fail when a projection loses a needed correlation.
+
+\lead{Memory.} The closest SRAM reachability work propagates zonotopes with backward Euler and linearization error control, and uses distance sensitivity to adjust sizing under threshold variations.\liter{5} That work already treats multiple uncertainty sources and dynamic read and write behavior. Our loaded-column question adds an attached sensor, sliding charge constraints, continuous rail movement and an inductive return condition. Symbolic trajectory evaluation verifies array operations with a switch-level abstraction.\liter{6} Timing-yield models relate a random bit-line differential to sensing offset and estimate failure probabilities.\liter{7} A bounded guarantee answers neither the yield question nor full array functional equivalence.
+
+\lead{Timing and proof.} Driver and load supply mismatch was already known to defeat common supply settings.\liter{8} Our comparison concerns synchronized threshold, load and ramp endpoints. Proof assistants have been combined with SMT for phase-locked loop convergence,\liter{9} and verified Runge--Kutta reachability with affine arithmetic provides a stronger treatment of numerical integration than an external interval evaluator.\liter{10} We claim no priority for barriers, corner failures or verified circuit analysis.
+
+\boxnote{\lead{What transfers.} The earlier packages linked here and listed by key in the README supply the examples. We quadruple the certified load span for the floating output. A designer can check a passive load against this interval. The 0.0052 fC reserve cannot justify receiver kickback. The separate \prior{sram-read-to-driven-output}{driven-output design} allows disturbance with different hardware and timing.\tagg{X}}
+
+\sub{References}
+{\fontsize{9.4}{11.2}\selectfont\setlength\parskip{2.5pt}
+\paperref{1}{https://leboudec.github.io/netcal/latex/netCalBook.pdf}{Network Calculus. A Theory of Deterministic Queuing Systems for the Internet}{Backlog bound, Theorem 1.4.1}
+\paperref{2}{https://web.mit.edu/~jadbabai/www/papers/hscc04_2.pdf}{Safety Verification of Hybrid Systems Using Barrier Certificates}{HSCC, 2004}
+\paperref{3}{https://vlsiweb.stanford.edu/people/alum/pdf/8401_Horowitz_TimingModels.pdf}{Timing Models for MOS Circuits}{Doctoral dissertation, 1984, section 5.4}
+\paperref{4}{https://www.cecs.uci.edu/~papers/aspdac08/pdf/p410_5A-3.pdf}{Faster Projection Based Methods for Circuit Level Verification}{ASP-DAC, 2008}
+\paperref{5}{https://mason.gmu.edu/~spudukot/Files/TCAD14.pdf}{Reachability-Based Robustness Verification and Optimization of SRAM Dynamic Stability Under Process Variations}{IEEE TCAD, 2014}
+\paperref{6}{https://www.cs.cmu.edu/~bryant/pubdir/dac96a.pdf}{Formal Verification of PowerPC Arrays Using Symbolic Trajectory Evaluation}{DAC, 1996}
+\paperref{7}{https://arxiv.org/pdf/2202.11941}{A Timing Yield Model for SRAM Cells in Sub/Near-threshold Voltages Based on A Compact Drain Current Model}{Preprint, 2022}
+\paperref{8}{https://www.eecg.utoronto.ca/~najm/papers/iccad03-rubil.pdf}{Timing Analysis in Presence of Power Supply and Ground Voltage Variations}{ICCAD, 2003}
+\paperref{9}{https://www.cs.ubc.ca/~yanpeng/papers/NFM2015.pdf}{Integrating SMT with Theorem Proving for Analog/Mixed-Signal Circuit Verification}{NFM, 2015}
+\paperref{10}{https://saloranta.de/immler/fabian/documents/immler2015reachability.pdf}{Verified Reachability Analysis of Continuous Systems}{TACAS, 2015}
+}
+\end{document}
